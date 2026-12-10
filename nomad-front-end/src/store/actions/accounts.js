@@ -236,6 +236,10 @@ export const toggleShowArchived = token => (dispatch, getState) => {
   }
 }
 
+export const toggleSetGrantsShowArchived = () => ({
+  type: actionTypes.TOGGLE_SET_GRANTS_SHOW_ARCHIVED
+})
+
 export const setSelectedArchivedGrants = payload => ({
   type: actionTypes.SET_SELECTED_ARCHIVED_GRANTS,
   payload

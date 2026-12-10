@@ -58,7 +58,8 @@ import {
   toggleRecentDataModal,
   fetchRecentDatasets,
   toggleShowZeroValues,
-  toggleShowArchived
+  toggleShowArchived,
+  toggleSetGrantsShowArchived
 } from '../../../store/actions/index'
 
 import classes from './PageHeader.module.css'
@@ -301,6 +302,8 @@ const PageHeaderEl = props => {
           onShowZeroValuesChange={props.tglShowZeroValues}
           showArchived={props.accountsShowArchived}
           onShowArchivedChange={() => props.tglAccountsShowArchived(props.authToken)}
+          setGrantsShowArchived={props.setGrantsShowArchived}
+          onSetGrantsShowArchivedChange={props.tglSetGrantsShowArchived}
         />
       )
 
@@ -453,6 +456,7 @@ const mapStateToProps = state => {
     collectionDisplayType: state.collections.displayType,
     collectionId: state.collections.meta.id,
     setGrantsVisible: state.accounts.showSetGrants,
+    setGrantsShowArchived: state.accounts.setGrantsShowArchived,
     grantFormVisible: state.accounts.grantFormVisible,
     accountType: state.accounts.type,
     checkedUsers: state.users.checked,
@@ -521,7 +525,8 @@ const mapDispatchToProps = dispatch => {
     toggleRecentDataModal: () => dispatch(toggleRecentDataModal()),
     fetchRecentDatasets: token => dispatch(fetchRecentDatasets(token)),
     tglShowZeroValues: () => dispatch(toggleShowZeroValues()),
-    tglAccountsShowArchived: token => dispatch(toggleShowArchived(token))
+    tglAccountsShowArchived: token => dispatch(toggleShowArchived(token)),
+    tglSetGrantsShowArchived: () => dispatch(toggleSetGrantsShowArchived())
   }
 }
 

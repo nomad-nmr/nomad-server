@@ -138,6 +138,7 @@ const Accounts = props => {
             archiveHandler={props.archiveGrant}
             token={authToken}
             searchTerm={descriptionSearchValue}
+            showArchived={props.setGrantsShowArchived}
             formHandler={props.tglGrantForm}
             formRef={formRef}
             setTagsState={setUsrGrpTags}
@@ -196,6 +197,7 @@ const mapStateToProps = state => ({
   grantsData: state.accounts.grantsData,
   descriptionSearchValue: state.accounts.descriptionSearchValue,
   setGrantsVisible: state.accounts.showSetGrants,
+  setGrantsShowArchived: state.accounts.setGrantsShowArchived,
   grantFormVisible: state.accounts.showAddGrant,
   noGrantsData: state.accounts.noGrantsAlert,
   showZeroValues: state.accounts.showZeroValues,
