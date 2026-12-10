@@ -6,6 +6,10 @@
   background-color: #ffe58f;
   font-weight: 600;
 }
+/* cells paint over the row background (fixed columns, column highlights) */
+.RowHighlight > td {
+  background-color: #ffe58f !important;
+}
 
 .NameHighlight {
   background-color: #bae7ff;

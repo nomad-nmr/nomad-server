@@ -1,6 +1,9 @@
 import * as actionTypes from '../actions/actionTypes'
 import { message } from 'antd'
 
+//keys of AccountsTable columns that can be hidden by the user
+const ALL_ACCOUNTS_COLUMNS = ['groupName', 'grantCode', 'instruments', 'totalCost', 'samplesCount']
+
 const initialState = {
   loading: false,
   costsTableData: [],
@@ -17,7 +20,8 @@ const initialState = {
   groupName: undefined,
   showZeroValues: false,
   showArchived: false,
-  selectedArchivedGrants: []
+  selectedArchivedGrants: [],
+  visibleColumns: ALL_ACCOUNTS_COLUMNS
 }
 
 const reducer = (state = initialState, { type, payload }) => {
@@ -42,7 +46,8 @@ const reducer = (state = initialState, { type, payload }) => {
         groupName: undefined,
         showZeroValues: false,
         showArchived: false,
-        selectedArchivedGrants: []
+        selectedArchivedGrants: [],
+        visibleColumns: ALL_ACCOUNTS_COLUMNS
       }
 
     case actionTypes.TOGGLE_COSTING_DRAWER:
@@ -132,6 +137,9 @@ const reducer = (state = initialState, { type, payload }) => {
 
     case actionTypes.SET_SELECTED_ARCHIVED_GRANTS:
       return { ...state, selectedArchivedGrants: payload }
+
+    case actionTypes.SET_ACCOUNTS_VISIBLE_COLUMNS:
+      return { ...state, visibleColumns: payload }
 
     default:
       return state

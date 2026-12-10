@@ -17,6 +17,7 @@ const AccountingControls = props => {
     searchHandler,
     searchDefValue,
     showZeroValues,
+    visibleColumns,
     onShowZeroValuesChange,
     showArchived,
     onShowArchivedChange,
@@ -26,26 +27,31 @@ const AccountingControls = props => {
   const standardColumns = {
     grants: ['Grant Code', 'Description', 'Users', 'Manual Cost', 'Auto Cost', 'Total Cost [£]']
   }
+  const isVisible = key => !visibleColumns || visibleColumns.includes(key)
+
   const columnsParser = (head, data, type) => {
     let columns = []
 
     if (type === 'Grants') {
       columns = standardColumns.grants
     } else {
+      //order and visibility mirror AccountsTable columns
       columns = [head]
       if (type === 'Users') {
-        columns = [...columns, 'Grant Code']
+        if (isVisible('groupName')) columns.push('Group Name')
+        if (isVisible('grantCode')) columns.push('Grant Code')
       }
-      let presentColumns = data[0].costsPerInstrument
-      presentColumns.forEach(({ instrument }) => {
-        const newColumnsToAdd = [
-          instrument + ' Exp Time Manual',
-          instrument + ' Exp Time Auto',
-          instrument + ' Cost [£]'
-        ]
-        columns = [...columns, ...newColumnsToAdd]
-      })
-      columns = [...columns, 'Total Cost [£]']
+      if (isVisible('instruments')) {
+        data[0].costsPerInstrument.forEach(({ instrument }) => {
+          columns.push(
+            instrument + ' Exp Time Manual',
+            instrument + ' Exp Time Auto',
+            instrument + ' Cost [£]'
+          )
+        })
+      }
+      if (isVisible('totalCost')) columns.push('Total Cost [£]')
+      if (isVisible('samplesCount')) columns.push('Number of Samples')
     }
 
     return columns
@@ -72,19 +78,19 @@ const AccountingControls = props => {
       })
     } else {
       data.forEach(row => {
-        let FlatRow = [row.name]
+        const FlatRow = [row.name]
 
         if (type === 'Users') {
-          FlatRow = [...FlatRow, row.grantCode]
+          if (isVisible('groupName')) FlatRow.push(row.groupName)
+          if (isVisible('grantCode')) FlatRow.push(row.grantCode)
         }
-
-        row.costsPerInstrument.forEach(instrumentData => {
-          const { cost, expTimeAuto, expTimeClaims } = instrumentData
-          FlatRow = [...FlatRow, expTimeClaims, expTimeAuto, cost]
-        })
-        //now add the total cost
-        FlatRow = [...FlatRow, row.totalCost]
-        //now push the flattened row
+        if (isVisible('instruments')) {
+          row.costsPerInstrument.forEach(({ cost, expTimeAuto, expTimeClaims }) => {
+            FlatRow.push(expTimeClaims, expTimeAuto, cost)
+          })
+        }
+        if (isVisible('totalCost')) FlatRow.push(row.totalCost)
+        if (isVisible('samplesCount')) FlatRow.push(row.samplesCount)
         rows.push(FlatRow)
       })
     }

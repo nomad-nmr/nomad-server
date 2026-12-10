@@ -48,8 +48,14 @@ export async function getCosts(req, res) {
           entrySearchParams.$and = [...searchParams.$and, { 'group.id': entry._id }]
           entrySearchParamsClaims.$and = [...searchParamsClaims.$and, { group: entry._id }]
 
-          const expArray = await Experiment.find(entrySearchParams, 'instrument totalExpTime')
+          const expArray = await Experiment.find(
+            entrySearchParams,
+            'instrument totalExpTime datasetName'
+          )
           const claimsArray = await Claim.find(entrySearchParamsClaims, 'instrument expTime')
+
+          //experiments of one sample share the same datasetName
+          newEntry.samplesCount = new Set(expArray.map(exp => exp.datasetName)).size
 
           instrumentList.forEach((i, index) => {
             const filteredExpArray = expArray.filter(exp => exp.instrument.name === i.name)
@@ -82,7 +88,7 @@ export async function getCosts(req, res) {
         searchParamsClaims.$and = [...searchParamsClaims.$and, { group: groupId }]
       }
 
-      const expArray = await Experiment.find(searchParams, 'instrument totalExpTime user')
+      const expArray = await Experiment.find(searchParams, 'instrument totalExpTime user datasetName')
       const claimsArray = await Claim.find(searchParamsClaims, 'instrument expTime user')
 
       //getting list of users out of experiment array
@@ -108,7 +114,12 @@ export async function getCosts(req, res) {
             groupName: user.group.groupName,
             grantCode: grant && grant.grantCode,
             costsPerInstrument: [],
-            totalCost: 0
+            totalCost: 0,
+            samplesCount: new Set(
+              expArray
+                .filter(exp => exp.user.id.toString() === usrId)
+                .map(exp => exp.datasetName)
+            ).size
           }
 
           if (groupId !== 'all') {
@@ -156,7 +167,8 @@ export async function getCosts(req, res) {
     const totalEntry = {
       name: 'Total',
       costsPerInstrument: [],
-      totalCost: 0
+      totalCost: 0,
+      samplesCount: resData.reduce((sum, row) => sum + row.samplesCount, 0)
     }
 
     if (resData.length === 0) {

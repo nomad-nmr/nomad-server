@@ -157,7 +157,8 @@ export {
   toggleShowZeroValues,
   toggleShowArchived,
   toggleSetGrantsShowArchived,
-  setSelectedArchivedGrants
+  setSelectedArchivedGrants,
+  setAccountsVisibleColumns
 } from './accounts'
 
 export {

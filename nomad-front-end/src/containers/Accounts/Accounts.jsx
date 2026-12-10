@@ -26,7 +26,8 @@ import {
   fetchGrantsCosts,
   toggleAddGrantModal,
   toggleShowZeroValues,
-  setSelectedArchivedGrants
+  setSelectedArchivedGrants,
+  setAccountsVisibleColumns
 } from '../../store/actions'
 
 import classes from './Accounts.module.css'
@@ -90,7 +91,12 @@ const Accounts = props => {
         onSelectionChange={props.setSelectedArchivedGrants}
       />
     ) : (
-      <AccountsTable data={filteredTableData} header={props.tblHeader} />
+      <AccountsTable
+        data={filteredTableData}
+        header={props.tblHeader}
+        visibleColumns={props.visibleColumns}
+        onVisibleColumnsChange={props.setVisibleColumns}
+      />
     )
 
   const grantFormElement = (
@@ -202,7 +208,8 @@ const mapStateToProps = state => ({
   noGrantsData: state.accounts.noGrantsAlert,
   showZeroValues: state.accounts.showZeroValues,
   showArchived: state.accounts.showArchived,
-  selectedArchivedGrants: state.accounts.selectedArchivedGrants
+  selectedArchivedGrants: state.accounts.selectedArchivedGrants,
+  visibleColumns: state.accounts.visibleColumns
 })
 
 const mapDispatchToProps = dispatch => ({
@@ -223,7 +230,8 @@ const mapDispatchToProps = dispatch => ({
   fetchGrantsCosts: (token, data) => dispatch(fetchGrantsCosts(token, data)),
   tglGrantForm: () => dispatch(toggleAddGrantModal()),
   tglShowZeroValues: () => dispatch(toggleShowZeroValues()),
-  setSelectedArchivedGrants: ids => dispatch(setSelectedArchivedGrants(ids))
+  setSelectedArchivedGrants: ids => dispatch(setSelectedArchivedGrants(ids)),
+  setVisibleColumns: list => dispatch(setAccountsVisibleColumns(list))
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(Accounts)
