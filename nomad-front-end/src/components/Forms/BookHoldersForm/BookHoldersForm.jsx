@@ -50,11 +50,11 @@ const BookHoldersForm = props => {
               { type: 'integer', required: true, message: 'Number of samples must be integer' }
             ]}
           >
-            <InputNumber min={1} max={5 - props.bookedCount} style={{ width: 60 }} />
+            <InputNumber min={1} style={{ width: 60 }} />
           </Form.Item>
           <Form.Item>
             <Space>
-              <Button type='primary' htmlType='submit' disabled={props.bookedCount >= 5}>
+              <Button type='primary' htmlType='submit'>
                 Book Slots
               </Button>
               <Button
