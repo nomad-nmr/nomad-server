@@ -45,7 +45,6 @@ export async function nmriumStats(req, res) {
 export async function getPublicStats(req, res) {
   try {
     const totalUsersCount = await User.countDocuments()
-    const activeUsersCount = await User.countDocuments({ isActive: true })
     const activeGroupsCount = await Group.countDocuments({ isActive: true })
 
     const activeUsers = await User.find({ isActive: true })
@@ -59,9 +58,14 @@ export async function getPublicStats(req, res) {
         if (user._doc.lastLogin && moment().diff(moment(user._doc.lastLogin), 'days') <= 30) {
           countObj.usersActiveIn30Days += 1
         }
+
+        if (user._doc.lastLogin) {
+          countObj.totalCount += 1
+        }
+
         return countObj
       },
-      { nmriumUsersCount: 0, usersActiveIn30Days: 0 }
+      { nmriumUsersCount: 0, usersActiveIn30Days: 0, totalCount: 0 }
     )
 
     const respObject = {
@@ -72,7 +76,9 @@ export async function getPublicStats(req, res) {
         { title: 'Number of Active Groups', value: activeGroupsCount },
         {
           title: 'NMRium Utilisation',
-          value: Math.round((activeUsersCounts.nmriumUsersCount / activeUsersCount) * 100)
+          value: Math.round(
+            (activeUsersCounts.nmriumUsersCount / activeUsersCounts.totalCount) * 100
+          )
         }
       ],
       datastoreStats: await getDatastoreStats(),
