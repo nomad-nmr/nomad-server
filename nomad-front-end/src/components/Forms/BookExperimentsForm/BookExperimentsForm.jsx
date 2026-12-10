@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router'
-import { Form, Spin, Button, Space, message, Popconfirm } from 'antd'
+import { Form, Spin, Button, Space, message, Popconfirm, Modal } from 'antd'
 import moment from 'moment'
 
 import FormHeader from './FormHeader/FormHeader'
@@ -312,6 +312,57 @@ const BookExperimentsForm = props => {
     setTimingModalVisible(false)
   }
 
+  //Copies values entered in the first sample row into all other booked rows.
+  //Can be used only if all holders were booked on the same instrument.
+  const copyFirstEntryHandler = () => {
+    const instrIds = new Set(inputData.map(i => i.instId))
+    if (instrIds.size > 1) {
+      return Modal.error({
+        title: 'Copy first entry',
+        content: "Copy function can't be used if holders for multiple instruments were booked"
+      })
+    }
+
+    const firstKey = inputData[0].key
+    const firstValues = form.getFieldValue(firstKey) || {}
+    const firstExpCount = formState.find(entry => entry.key === firstKey)?.expCount || 1
+
+    const firstExptEntries = Object.entries(exptState).filter(([compKey]) =>
+      compKey.startsWith(firstKey + '#')
+    )
+    const newExptState = {}
+    Object.entries(exptState).forEach(([compKey, value]) => {
+      const sampleKey = compKey.split('#')[0]
+      if (sampleKey === firstKey || !inputData.find(i => i.key === sampleKey)) {
+        newExptState[compKey] = value
+      }
+    })
+    const newTotalExptState = { ...totalExptState }
+
+    inputData.forEach((sample, i) => {
+      if (i === 0) return
+      const key = sample.key
+      form.setFieldValue(key, {
+        ...firstValues,
+        instrumentName: form.getFieldValue([key, 'instrumentName']),
+        holder: form.getFieldValue([key, 'holder']),
+        title: firstValues.title ? `[${i + 1}] ${firstValues.title}` : undefined
+      })
+      firstExptEntries.forEach(([compKey, value]) => {
+        newExptState[key + '#' + compKey.split('#')[1]] = value
+      })
+      newTotalExptState[key] = totalExptState[firstKey]
+    })
+
+    setFormState(
+      formState.map(entry =>
+        entry.key === firstKey ? entry : { ...entry, expCount: firstExpCount }
+      )
+    )
+    setExptState(newExptState)
+    setTotalExptState(newTotalExptState)
+  }
+
   //Generating form items from input data. inputData is array of objects.
   //The key property is the unique identifier created from instrument ID and holder number.
   const formItems = props.inputData.map(sample => {
@@ -377,6 +428,15 @@ const BookExperimentsForm = props => {
           <Space>
             <Form.Item>
               <Button
+                size='middle'
+                onClick={copyFirstEntryHandler}
+                disabled={inputData.length <= 1}
+              >
+                Copy first entry
+              </Button>
+            </Form.Item>
+            <Form.Item>
+              <Button
                 type='primary'
                 size='middle'
                 htmlType='submit'
@@ -386,6 +446,7 @@ const BookExperimentsForm = props => {
                 Continue
               </Button>
             </Form.Item>
+
             {resubmit && (
               <Form.Item>
                 <Popconfirm
