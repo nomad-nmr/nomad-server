@@ -21,7 +21,7 @@ export const getNMRiumDataObj = async (dataPath, title, fid) => {
 
     //If nmr-load-save is updated you can check version of nmrium object here
 
-    // console.log('NMRium state', nmriumObj.state.data)
+    // console.log('NMRium Object', nmriumObj)
 
     //then update nmriumDataVersion export from this file and also frontend nmriumUtils file
 
@@ -69,4 +69,4 @@ export const validateNMRiumData = input => {
   )
 }
 
-export const nmriumDataVersion = 23
+export const nmriumDataVersion = 24
