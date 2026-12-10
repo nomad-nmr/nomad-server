@@ -156,6 +156,7 @@ export {
   searchDescription,
   toggleShowZeroValues,
   toggleShowArchived,
+  toggleSetGrantsShowArchived,
   setSelectedArchivedGrants
 } from './accounts'
 

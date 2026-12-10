@@ -3,10 +3,10 @@ import { Table, Tag, Space, Button, Popconfirm } from 'antd'
 import { DeleteOutlined } from '@ant-design/icons'
 
 const SetGrantsTable = props => {
-  const { token, data, searchTerm } = props
+  const { token, data, searchTerm, showArchived } = props
   const [modifiedData, setModifiedData] = useState(data);
   useEffect(()=>{
-    const activeData = data.filter(item => !item.archived);
+    const activeData = data.filter(item => !!item.archived === !!showArchived);
     setModifiedData(activeData);
     if (searchTerm.trim() !== '') {
       const filteredData = activeData.filter(item => {
@@ -14,7 +14,7 @@ const SetGrantsTable = props => {
       })
       setModifiedData(filteredData);
     }
-  }, [data, searchTerm])
+  }, [data, searchTerm, showArchived])
   const columns = [
     {
       title: 'Grant Code',
@@ -53,39 +53,43 @@ const SetGrantsTable = props => {
       align: 'center',
       render: record => (
         <Space>
-          <Button
-            type='link'
-            size='small'
-            onClick={() => {
-              props.formHandler(true)
-              setTimeout(() => {
-                props.formRef.current.setFieldsValue(record)
-                props.setTagsState(
-                  record.include.map(i => ({ ...i, type: i.isGroup ? 'group' : 'user' }))
-                )
-              }, 200)
-            }}
-          >
-            Edit
-          </Button>
-          <Popconfirm
-            placement='right'
-            title='Archive grant'
-            description={
-              <div>
-                Are you sure to archive the grant{' '}
-                <span style={{ fontWeight: 600, color: 'red', fontSize: '13px' }}>
-                  {record.grantCode}
-                </span>
-                ?
-              </div>
-            }
-            onConfirm={() => props.archiveHandler(token, record.key)}
-          >
-            <Button type='link' size='small'>
-              Archive
-            </Button>
-          </Popconfirm>
+          {!showArchived && (
+            <>
+              <Button
+                type='link'
+                size='small'
+                onClick={() => {
+                  props.formHandler(true)
+                  setTimeout(() => {
+                    props.formRef.current.setFieldsValue(record)
+                    props.setTagsState(
+                      record.include.map(i => ({ ...i, type: i.isGroup ? 'group' : 'user' }))
+                    )
+                  }, 200)
+                }}
+              >
+                Edit
+              </Button>
+              <Popconfirm
+                placement='right'
+                title='Archive grant'
+                description={
+                  <div>
+                    Are you sure to archive the grant{' '}
+                    <span style={{ fontWeight: 600, color: 'red', fontSize: '13px' }}>
+                      {record.grantCode}
+                    </span>
+                    ?
+                  </div>
+                }
+                onConfirm={() => props.archiveHandler(token, record.key)}
+              >
+                <Button type='link' size='small'>
+                  Archive
+                </Button>
+              </Popconfirm>
+            </>
+          )}
           <Popconfirm
             placement='right'
             title='Delete grant'

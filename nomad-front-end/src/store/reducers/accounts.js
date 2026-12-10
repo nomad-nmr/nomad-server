@@ -10,6 +10,7 @@ const initialState = {
   type: 'Grants',
   grantsData: [],
   showSetGrants: false,
+  setGrantsShowArchived: false,
   showAddGrant: false,
   noGrantsAlert: {},
   descriptionSearchValue: '',
@@ -48,7 +49,10 @@ const reducer = (state = initialState, { type, payload }) => {
       return { ...state, costDrawerVisible: !state.costDrawerVisible }
 
     case actionTypes.TOGGLE_SET_GRANTS_TABLE:
-      return { ...state, showSetGrants: !state.showSetGrants }
+      return { ...state, showSetGrants: !state.showSetGrants, setGrantsShowArchived: false }
+
+    case actionTypes.TOGGLE_SET_GRANTS_SHOW_ARCHIVED:
+      return { ...state, setGrantsShowArchived: !state.setGrantsShowArchived }
 
     case actionTypes.TOGGLE_ADD_GRANT_MODAL:
       return { ...state, showAddGrant: !state.showAddGrant }

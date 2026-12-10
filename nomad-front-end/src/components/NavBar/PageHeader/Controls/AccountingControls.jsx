@@ -19,7 +19,9 @@ const AccountingControls = props => {
     showZeroValues,
     onShowZeroValuesChange,
     showArchived,
-    onShowArchivedChange
+    onShowArchivedChange,
+    setGrantsShowArchived,
+    onSetGrantsShowArchivedChange
   } = props
   const standardColumns = {
     grants: ['Grant Code', 'Description', 'Users', 'Manual Cost', 'Auto Cost', 'Total Cost [£]']
@@ -162,6 +164,10 @@ const AccountingControls = props => {
           style={{ width: 150, marginLeft: '10px' }}
           defaultValue={searchDefValue}
         />
+        <div style={{ display: 'inline-flex', alignItems: 'center', marginLeft: '10px' }}>
+          <span style={{ marginRight: '8px' }}>Show Archived</span>
+          <Switch checked={setGrantsShowArchived} onChange={onSetGrantsShowArchivedChange} />
+        </div>
         <Divider vertical />
         <Button
           className={{ ...classes.Button, marginLeft: '10px' }}
