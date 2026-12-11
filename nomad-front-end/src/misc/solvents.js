@@ -13,9 +13,7 @@ const solvents = [
   'THF',
   'DMF',
   'Pyr',
-  'Acetic',
-  'CD3NO2',
-  'H2O+D2O_shigemi'
+  'Acetic'
 ]
 
 export default solvents
