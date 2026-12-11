@@ -226,6 +226,11 @@ export const toggleShowZeroValues = () => ({
   type: actionTypes.TOGGLE_SHOW_ZERO_VALUES
 })
 
+export const setAccountsVisibleColumns = payload => ({
+  type: actionTypes.SET_ACCOUNTS_VISIBLE_COLUMNS,
+  payload
+})
+
 export const toggleShowArchived = token => (dispatch, getState) => {
   dispatch({ type: actionTypes.TOGGLE_SHOW_ARCHIVED })
 

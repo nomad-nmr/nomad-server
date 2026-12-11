@@ -299,6 +299,7 @@ const PageHeaderEl = props => {
           searchDefValue={props.descriptionSearchValue}
           groupName={props.accountsGroupName}
           showZeroValues={props.showZeroValues}
+          visibleColumns={props.accountsVisibleColumns}
           onShowZeroValuesChange={props.tglShowZeroValues}
           showArchived={props.accountsShowArchived}
           onShowArchivedChange={() => props.tglAccountsShowArchived(props.authToken)}
@@ -416,6 +417,7 @@ const mapStateToProps = state => {
     accountingLoading: state.accounts.loading,
     accountingTableHeader: state.accounts.tableHeader,
     showZeroValues: state.accounts.showZeroValues,
+    accountsVisibleColumns: state.accounts.visibleColumns,
     accountsShowArchived: state.accounts.showArchived,
     cardSwitchOn: state.dash.showCards,
     statusButtonsData: state.dash.statusButtonsData,

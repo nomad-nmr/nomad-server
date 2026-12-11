@@ -4,7 +4,13 @@ import { Form, DatePicker, Space, Button, Radio, Empty } from 'antd'
 
 import AccountsTable from '../../components/AccountsComponents/AccountsTable'
 import GrantsCostsTable from '../../components/AccountsComponents/GrantsCostsTable'
-import { fetchCosts, setAccountsType, resetCostsTable, fetchGrantsCosts } from '../../store/actions'
+import {
+  fetchCosts,
+  setAccountsType,
+  resetCostsTable,
+  fetchGrantsCosts,
+  setAccountsVisibleColumns
+} from '../../store/actions'
 
 import classes from './GroupAccounts.module.css'
 
@@ -43,7 +49,12 @@ const GroupAccounts = props => {
     ) : accountsType === 'Grants' ? (
       <GrantsCostsTable data={tableData} alertData={props.noGrantsData} />
     ) : (
-      <AccountsTable data={tableData} header={props.tblHeader} />
+      <AccountsTable
+        data={tableData}
+        header={props.tblHeader}
+        visibleColumns={props.visibleColumns}
+        onVisibleColumnsChange={props.setVisibleColumns}
+      />
     )
 
   return (
@@ -82,14 +93,16 @@ const mapStateToProps = state => ({
   authToken: state.auth.token,
   tableData: state.accounts.costsTableData,
   noGrantsData: state.accounts.noGrantsAlert,
-  accountsType: state.accounts.type
+  accountsType: state.accounts.type,
+  visibleColumns: state.accounts.visibleColumns
 })
 
 const mapDispatchToProps = dispatch => ({
   setAccountsType: type => dispatch(setAccountsType(type)),
   fetchCostsData: (token, searchParams) => dispatch(fetchCosts(token, searchParams)),
   resetTable: () => dispatch(resetCostsTable()),
-  fetchGrantsCosts: (token, data) => dispatch(fetchGrantsCosts(token, data))
+  fetchGrantsCosts: (token, data) => dispatch(fetchGrantsCosts(token, data)),
+  setVisibleColumns: list => dispatch(setAccountsVisibleColumns(list))
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(GroupAccounts)
