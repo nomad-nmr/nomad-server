@@ -1,6 +1,8 @@
 import React, { Fragment } from 'react'
 import { Button, Checkbox, message, Modal, Tooltip } from 'antd'
 import moment from 'moment'
+import { CSVLink } from 'react-csv'
+import { CloudDownloadOutlined } from '@ant-design/icons'
 
 import nightIcon from '../../../../assets/night-mode.svg'
 
@@ -155,6 +157,51 @@ const BatchSubmitControls = props => {
     props.cancelSamplesHandler({ rackId: props.activeRackId, slots: selectedSlots }, authToken)
   }
 
+  //columns mirror RackTable plus details from the expanded row
+  const buildCsvData = rack => {
+    if (!rack.samples || rack.samples.length === 0) {
+      return []
+    }
+    const header = ['Slot', 'Username', 'Full Name', 'Group', 'Solvent', 'Title']
+    if (rack.sampleIdOn) header.push('Sample ID')
+    if (!rack.isOpen) header.push('Instrument', 'Holder', 'Status', 'Queue')
+    header.push('Exp Count', 'ExpT', 'Added at', 'Parameter Sets [Parameters]', 'Dataset Name')
+
+    const rows = [...rack.samples]
+      .sort((a, b) => a.slot - b.slot)
+      .map(sample => {
+        const { user = {} } = sample
+        const row = [
+          rack.sampleJet ? sample.wellPosition : sample.slot,
+          user.username,
+          user.fullName,
+          user.groupName,
+          sample.solvent,
+          sample.title
+        ]
+        if (rack.sampleIdOn) row.push(sample.tubeId || 'N/A')
+        if (!rack.isOpen) {
+          row.push(
+            sample.instrument ? sample.instrument.name : 'N/A',
+            sample.holder || 'N/A',
+            sample.status || 'N/A',
+            sample.night ? 'Night' : 'Day'
+          )
+        }
+        const exps = sample.exps || []
+        row.push(
+          exps.length,
+          sample.expTime,
+          sample.addedAt ? moment(sample.addedAt).format('HH:mm') : 'N/A',
+          exps.map(exp => `${exp.paramSet} [${exp.params}]`).join('; '),
+          sample.dataSetName || 'N/A'
+        )
+        return row
+      })
+
+    return [header, ...rows]
+  }
+
   const canDeleteRack = activeRack.restrictDelete
     ? accessLevel === 'admin'
     : accessLevel === 'admin' || accessLevel === 'admin-b'
@@ -169,7 +216,7 @@ const BatchSubmitControls = props => {
             props.toggleAddRackModal()
           }}
         >
-          Open New Rack
+          Open Rack
         </Button>
       )}
       {activeRack.isOpen && (
@@ -224,6 +271,25 @@ const BatchSubmitControls = props => {
           Delete Rack
         </Button>
       ) : null}
+
+      {activeRack._id && (
+        <CSVLink
+          aria-disabled={!activeRack.samples?.length}
+          style={{ display: 'flex' }}
+          data={buildCsvData(activeRack)}
+          filename={`Rack ${activeRack.title} ${moment().format('DD-MM-YY HH_mm')}.csv`}
+        >
+          <Tooltip placement='bottom' title='Download active rack data as CSV'>
+            <Button
+              className={classes.Button}
+              disabled={!activeRack.samples?.length}
+              icon={<CloudDownloadOutlined />}
+            >
+              CSV
+            </Button>
+          </Tooltip>
+        </CSVLink>
+      )}
     </div>
   )
 }
