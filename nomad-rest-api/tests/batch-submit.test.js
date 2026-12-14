@@ -463,6 +463,33 @@ describe('POST /book', () => {
     expect(instrument.available).toBe(false)
   })
 
+  it('should book sample into night queue if night flag is set', async () => {
+    emitMock.mockClear()
+    const { body } = await request(app)
+      .post('/api/batch-submit/book')
+      .send({
+        rackId: testRackOne._id,
+        instrId: testInstrOne._id,
+        slots: [2],
+        night: true
+      })
+      .set('Authorization', `Bearer ${testUserAdmin.tokens[0].token}`)
+      .expect(200)
+    expect(body.samples[0].night).toBe(true)
+
+    //asserting book payload sent to the client
+    const [event, payload] = emitMock.mock.calls[0]
+    expect(event).toBe('book')
+    expect(JSON.parse(payload)[0].night).toBe(true)
+
+    //asserting change in the DB
+    const rack = await Rack.findById(testRackOne._id)
+    expect(rack.samples[1].night).toBe(true)
+    const experiments = await Experiment.find({ datasetName: body.samples[0].dataSetName })
+    expect(experiments.length).toBeGreaterThan(0)
+    experiments.forEach(exp => expect(exp.night).toBe(true))
+  })
+
   it('should book experiments for sample in slot 1 in test rack 3 returning holder 101', async () => {
     const { body } = await request(app)
       .post('/api/batch-submit/book')

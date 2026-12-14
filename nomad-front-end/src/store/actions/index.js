@@ -118,6 +118,7 @@ export {
   addSample,
   deleteSample,
   setSelectedSlots,
+  setBookNight,
   bookSamples,
   submitSamples,
   resubmitSamples,

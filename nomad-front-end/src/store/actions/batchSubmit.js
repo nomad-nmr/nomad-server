@@ -155,6 +155,11 @@ export const setSelectedSlots = payload => ({
   payload
 })
 
+export const setBookNight = payload => ({
+  type: actionTypes.SET_BOOK_NIGHT,
+  payload
+})
+
 export const toggleBookSamplesModal = () => ({
   type: actionTypes.TOGGLE_BOOK_SAMPLE_MODAL
 })

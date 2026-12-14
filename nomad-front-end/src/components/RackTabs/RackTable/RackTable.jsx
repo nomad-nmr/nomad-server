@@ -5,6 +5,7 @@ import moment from 'moment'
 
 import { sendMessage, deleteSample, setSelectedSlots } from '../../../store/actions'
 import StatusTag from '../../StatusTag/StatusTag'
+import NightDay from '../../NightDay/NightDay'
 
 const RackTable = props => {
   const { username, accessLevel, authToken } = props
@@ -217,6 +218,12 @@ was rejected for the following reason: ${form.getFieldValue('reason')}
         title: 'Status',
         align: 'center',
         render: record => (record.status ? <StatusTag text={record.status} /> : 'N/A')
+      },
+      {
+        title: 'Queue',
+        align: 'center',
+        width: 60,
+        render: record => <NightDay night={record.night} />
       }
     )
   }

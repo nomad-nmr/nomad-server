@@ -22,6 +22,7 @@ import {
   toggleAddSample,
   openAuthModal,
   toggleBookSamplesModal,
+  setBookNight,
   submitSamples,
   resubmitSamples,
   cancelSamples,
@@ -244,6 +245,8 @@ const PageHeaderEl = props => {
           cancelSamplesHandler={props.cancelSamples}
           bookSamplesHandler={props.bookSamples}
           toggleSampleJetModal={props.toggleSampleJetModal}
+          bookNight={props.batchBookNight}
+          setBookNight={props.setBatchBookNight}
         />
       )
 
@@ -441,6 +444,7 @@ const mapStateToProps = state => {
     activeRackId: state.batchSubmit.activeRackId,
     racksData: state.batchSubmit.racks,
     slots: state.batchSubmit.selectedSlots,
+    batchBookNight: state.batchSubmit.bookNight,
     checked: state.search.checked,
     dataType: state.search.dataType,
     selectedInstrId: state.expHistory.instrumentId,
@@ -491,6 +495,7 @@ const mapDispatchToProps = dispatch => {
     tglAddSample: () => dispatch(toggleAddSample()),
     openAuthModal: () => dispatch(openAuthModal()),
     toggleBookSamples: () => dispatch(toggleBookSamplesModal()),
+    setBatchBookNight: value => dispatch(setBookNight(value)),
     submitSamples: (data, token) => dispatch(submitSamples(data, token)),
     resubmitSamples: (data, token) => dispatch(resubmitSamples(data, token)),
     cancelSamples: (data, token) => dispatch(cancelSamples(data, token)),

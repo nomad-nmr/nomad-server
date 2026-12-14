@@ -9,6 +9,7 @@ const initialState = {
   loading: false,
   activeRackId: null,
   selectedSlots: [],
+  bookNight: false,
   racks: []
 }
 
@@ -127,6 +128,9 @@ const reducer = (state = initialState, { type, payload }) => {
         selectedSlots: payload
       }
 
+    case actionTypes.SET_BOOK_NIGHT:
+      return { ...state, bookNight: payload }
+
     case actionTypes.HTTP_OTHER_ERROR:
       return { ...state, loading: false }
 
@@ -139,6 +143,7 @@ const reducer = (state = initialState, { type, payload }) => {
         loading: false,
         bookSamplesVisible: false,
         selectedSlots: [],
+        bookNight: false,
         racks: updateRacks()
       }
 
