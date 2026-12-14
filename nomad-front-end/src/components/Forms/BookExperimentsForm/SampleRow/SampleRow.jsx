@@ -57,8 +57,11 @@ const SampleRow = props => {
 
   //changing style of totalExpt time according to allowance state
   const totalExptClass = [classes.TotalExptBasic]
+  //night check box can't be unchecked by non-priority users if total ExpT exceeds day allowance
+  let nightForced = false
   if (allowanceDataInstr) {
     const { dayAllowance, nightAllowance } = allowanceDataInstr
+    nightForced = totalExpt > dayAllowance * 60
     if (totalExpt < dayAllowance * 60) {
       totalExptClass.push(classes.TotalExptOk)
     } else if (totalExpt > nightAllowance * 60) {
@@ -98,7 +101,7 @@ const SampleRow = props => {
         <Col span={2}>
           <SolventSelect nameKey={key} />
         </Col>
-        <Col span={priorityAccess ? 5 : 6}>
+        <Col span={5}>
           <TitleInput nameKey={key} />
         </Col>
         <Col span={1}>
@@ -131,13 +134,13 @@ const SampleRow = props => {
           ))}
         </Col>
 
-        {priorityAccess && (
-          <PriorityCheckboxes
-            nameKey={key}
-            timedStatus={timedStatus}
-            onOpenTimingModal={onOpenTimingModal}
-          />
-        )}
+        <PriorityCheckboxes
+          nameKey={key}
+          timedStatus={timedStatus}
+          onOpenTimingModal={onOpenTimingModal}
+          priorityAccess={priorityAccess}
+          nightForced={nightForced}
+        />
         <Form.Item name={[key, 'firstExperimentStartsAt']} initialValue='' hidden>
           <Input />
         </Form.Item>
@@ -162,7 +165,7 @@ const SampleRow = props => {
       <Row gutter={16}>
         <Col
           span={3}
-          offset={priorityAccess ? 19 : 20}
+          offset={19}
           style={{ textAlign: 'right', marginBottom: 10 }}
         >
           <span className={totalExptClass.join(' ')}>

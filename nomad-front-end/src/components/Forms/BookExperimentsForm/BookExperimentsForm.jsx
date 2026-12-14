@@ -148,7 +148,7 @@ const BookExperimentsForm = props => {
     for (let key in totalExptState) {
       const instrId = key.split('-')[0]
       const allowanceDataInstr = allowanceData.find(i => i.instrId === instrId)
-      if (allowanceDataInstr && priorityAccess) {
+      if (allowanceDataInstr) {
         const { dayAllowance } = allowanceDataInstr
         if (totalExptState[key] > dayAllowance * 60) {
           form.setFieldValue([key, 'night'], true)

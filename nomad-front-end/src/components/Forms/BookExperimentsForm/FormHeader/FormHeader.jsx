@@ -5,20 +5,27 @@ import nightIcon from '../../../../assets/night-mode.svg'
 
 import classes from '../BookExperimentsForm.module.css'
 
-//Header row of the book experiments form. The last column with night/priority legend
-//is rendered for priority users only.
+//Header row of the book experiments form. The last column holds night/priority legend.
+//Priority legend is rendered for priority users only.
 const FormHeader = props => {
   const { priorityAccess } = props
 
   const checkBoxesHeader = (
-    <Col span={1} className={classes.CheckBoxes} flex={18}>
+    //non-priority users have night check box only, so the column has to match the row column span
+    <Col
+      span={priorityAccess ? 1 : 2}
+      className={classes.CheckBoxes}
+      flex={priorityAccess ? 18 : undefined}
+    >
       <Space size='large'>
         <Tooltip title='Sample submitted into night queue'>
           <img src={nightIcon} style={{ height: '18px' }} alt='night icon' />
         </Tooltip>
-        <Tooltip className={classes.Priority} title='Sample submitted with priority'>
-          P
-        </Tooltip>
+        {priorityAccess && (
+          <Tooltip className={classes.Priority} title='Sample submitted with priority'>
+            P
+          </Tooltip>
+        )}
       </Space>
     </Col>
   )
@@ -28,7 +35,7 @@ const FormHeader = props => {
       <Col span={2}>Instrument</Col>
       <Col span={2}>Holder</Col>
       <Col span={2}>Solvent</Col>
-      <Col span={priorityAccess ? 5 : 6}>Title</Col>
+      <Col span={5}>Title</Col>
       <Col span={1}>
         <span style={{ marginLeft: 20 }}>ExpNo</span>
       </Col>
@@ -41,7 +48,7 @@ const FormHeader = props => {
       <Col span={2}>
         <span style={{ marginLeft: 30 }}>ExpT</span>
       </Col>
-      {priorityAccess && checkBoxesHeader}
+      {checkBoxesHeader}
     </Row>
   )
 }
