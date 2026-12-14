@@ -88,6 +88,7 @@ const rackSchema = new Schema({
       },
       holder: Number,
       status: String,
+      night: Boolean,
       dataSetName: String,
       expTime: String
     }

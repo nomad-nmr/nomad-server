@@ -1,6 +1,8 @@
 import React, { Fragment } from 'react'
-import { Button, message, Modal, Tooltip } from 'antd'
+import { Button, Checkbox, message, Modal, Tooltip } from 'antd'
 import moment from 'moment'
+
+import nightIcon from '../../../../assets/night-mode.svg'
 
 import classes from '../PageHeader.module.css'
 
@@ -78,7 +80,10 @@ const BatchSubmitControls = props => {
     const { rackType, sampleJet } = activeRack
 
     if (rackType === 'Instrument' && !sampleJet) {
-      props.bookSamplesHandler({ rackId: activeRack._id, slots: selectedSlots }, authToken)
+      props.bookSamplesHandler(
+        { rackId: activeRack._id, slots: selectedSlots, night: props.bookNight },
+        authToken
+      )
     } else if (rackType === 'Instrument' && sampleJet) {
       props.toggleSampleJetModal()
     } else {
@@ -185,6 +190,16 @@ const BatchSubmitControls = props => {
             <Button className={classes.Button} onClick={() => bookHandler()}>
               Book
             </Button>
+          </Tooltip>
+          <Tooltip placement='bottom' title='Book selected samples into night queue'>
+            <Checkbox
+              className={classes.Button}
+              style={{ alignItems: 'center' }}
+              checked={props.bookNight}
+              onChange={e => props.setBookNight(e.target.checked)}
+            >
+              <img src={nightIcon} style={{ height: '18px', display: 'block' }} alt='night icon' />
+            </Checkbox>
           </Tooltip>
           <Tooltip placement='bottom' title='Submit selected samples/slots'>
             <Button type='primary' className={classes.Button} onClick={() => submitHandler()}>

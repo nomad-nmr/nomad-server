@@ -235,7 +235,8 @@ export const deleteSample = async (req, res) => {
 
 export const bookSamples = async (req, res) => {
   const submitter = getSubmitter()
-  const { rackId, slots, closeQueue, rackPosition } = req.body
+  const { rackId, slots, closeQueue, rackPosition, night } = req.body
+  const isNight = night === true
 
   try {
     const rack = await Rack.findById(rackId).populate('group', 'groupName')
@@ -333,6 +334,7 @@ export const bookSamples = async (req, res) => {
             sample.instrument.name = instrument.name
             sample.instrument.id = instrument._id
             sample.status = 'Booked'
+            sample.night = isNight
             sample.holder = availableHolders[holdersCount]
             sample.dataSetName =
               moment().format('YYMMDDHHmm') +
@@ -351,6 +353,7 @@ export const bookSamples = async (req, res) => {
               sampleId: sample.dataSetName,
               solvent: sample.solvent,
               title: sample.title + ' [' + sample.tubeId + ']',
+              night: isNight,
               experiments: sample.exps.map((exp, i) => ({
                 expNo: 10 + i,
                 paramSet: exp.paramSet,
@@ -384,7 +387,7 @@ export const bookSamples = async (req, res) => {
                   parameterSet: exp.paramSet,
                   parameters: exp.params,
                   title: sampleObj.title,
-                  night: false,
+                  night: isNight,
                   status: 'Booked',
                   batchSubmit: true
                 }
@@ -658,6 +661,7 @@ export const cancelBookedSamples = async (req, res) => {
           updatedSamplesArr[index].status = undefined
           updatedSamplesArr[index].instrument = undefined
           updatedSamplesArr[index].holder = undefined
+          updatedSamplesArr[index].night = undefined
           await Experiment.deleteOne({ datasetName: sample.dataSetName }) //deleting booked experiments from history
         }
       })

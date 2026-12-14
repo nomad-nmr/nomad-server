@@ -204,7 +204,7 @@ const BatchSubmit = props => {
         visible={props.bookSamplesVisible}
         toggleHandler={props.toggleBookSamples}
         instruments={props.instrList}
-        rackData={{ rackId: props.activeTabId, slots: props.selectedSlots }}
+        rackData={{ rackId: props.activeTabId, slots: props.selectedSlots, night: props.bookNight }}
         token={authToken}
         submitBookingData={props.bookSamples}
       />
@@ -236,7 +236,7 @@ const BatchSubmit = props => {
       <SampleJetModal
         visible={props.sampleJetVisible}
         toggleVisible={props.toggleSampleJetModal}
-        rackData={{ rackId: props.activeTabId, slots: props.selectedSlots }}
+        rackData={{ rackId: props.activeTabId, slots: props.selectedSlots, night: props.bookNight }}
         submitBookingData={props.bookSamples}
         token={authToken}
       />
@@ -260,6 +260,7 @@ const mapStateToProps = state => {
     loading: state.batchSubmit.loading,
     bookSamplesVisible: state.batchSubmit.bookSamplesVisible,
     selectedSlots: state.batchSubmit.selectedSlots,
+    bookNight: state.batchSubmit.bookNight,
     usrList: state.users.userList,
     sampleJetVisible: state.batchSubmit.sampleJetVisible
   }
