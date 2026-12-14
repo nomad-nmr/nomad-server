@@ -210,6 +210,7 @@ const BatchSubmitControls = props => {
     <div className={classes.ExtraContainer}>
       {(accessLevel === 'admin' || accessLevel === 'admin-b') && (
         <Button
+          size='small'
           className={classes.Button}
           type='primary'
           onClick={() => {
@@ -220,13 +221,18 @@ const BatchSubmitControls = props => {
         </Button>
       )}
       {activeRack.isOpen && (
-        <Button className={classes.Button} type='primary' onClick={() => addSampleHandler()}>
+        <Button
+          size='small'
+          className={classes.Button}
+          type='primary'
+          onClick={() => addSampleHandler()}
+        >
           Add Sample
         </Button>
       )}
 
       {(accessLevel === 'admin' || accessLevel === 'admin-b') && activeRack.isOpen ? (
-        <Button className={classes.Button} onClick={() => onCloseRack()} danger>
+        <Button size='small' className={classes.Button} onClick={() => onCloseRack()} danger>
           Close Rack
         </Button>
       ) : null}
@@ -234,7 +240,7 @@ const BatchSubmitControls = props => {
       {(accessLevel === 'admin' || accessLevel === 'admin-b') && !activeRack.isOpen ? (
         <Fragment>
           <Tooltip placement='bottom' title='Book selected samples/slots'>
-            <Button className={classes.Button} onClick={() => bookHandler()}>
+            <Button size='small' className={classes.Button} onClick={() => bookHandler()}>
               Book
             </Button>
           </Tooltip>
@@ -249,17 +255,22 @@ const BatchSubmitControls = props => {
             </Checkbox>
           </Tooltip>
           <Tooltip placement='bottom' title='Submit selected samples/slots'>
-            <Button type='primary' className={classes.Button} onClick={() => submitHandler()}>
+            <Button
+              size='small'
+              type='primary'
+              className={classes.Button}
+              onClick={() => submitHandler()}
+            >
               Submit
             </Button>
           </Tooltip>
           <Tooltip placement='bottom' title='Resubmit selected samples/slots'>
-            <Button className={classes.Button} onClick={() => resubmitHandler()}>
+            <Button size='small' className={classes.Button} onClick={() => resubmitHandler()}>
               Resubmit
             </Button>
           </Tooltip>
           <Tooltip placement='bottom' title='Cancel booking for selected slots'>
-            <Button className={classes.Button} onClick={() => cancelHandler()} danger>
+            <Button size='small' className={classes.Button} onClick={() => cancelHandler()} danger>
               Cancel
             </Button>
           </Tooltip>
@@ -267,12 +278,18 @@ const BatchSubmitControls = props => {
       ) : null}
 
       {canDeleteRack && !activeRack.isOpen ? (
-        <Button className={classes.Button} type='primary' onClick={onDeleteRack} danger>
+        <Button
+          size='small'
+          className={classes.Button}
+          type='primary'
+          onClick={onDeleteRack}
+          danger
+        >
           Delete Rack
         </Button>
       ) : null}
 
-      {activeRack._id && (
+      {activeRack._id && !activeRack.isOpen ? (
         <CSVLink
           aria-disabled={!activeRack.samples?.length}
           style={{ display: 'flex' }}
@@ -281,6 +298,7 @@ const BatchSubmitControls = props => {
         >
           <Tooltip placement='bottom' title='Download active rack data as CSV'>
             <Button
+              size='small'
               className={classes.Button}
               disabled={!activeRack.samples?.length}
               icon={<CloudDownloadOutlined />}
@@ -289,7 +307,7 @@ const BatchSubmitControls = props => {
             </Button>
           </Tooltip>
         </CSVLink>
-      )}
+      ) : null}
     </div>
   )
 }

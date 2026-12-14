@@ -182,11 +182,7 @@ const MainMenu = props => {
     }
   ]
 
-  if (
-    accessLevel === 'admin' &&
-    !location.pathname.includes('nmrium')
-    // !location.pathname.includes('batch-submit')
-  ) {
+  if (accessLevel === 'admin' && !location.pathname.includes('nmrium')) {
     items.push({
       key: 'SubMenu2',
       icon: <SettingOutlined style={{ fontSize: 20 }} />,
