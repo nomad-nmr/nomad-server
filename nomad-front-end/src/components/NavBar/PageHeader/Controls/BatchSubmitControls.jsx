@@ -1,6 +1,8 @@
 import React, { Fragment } from 'react'
 import { Button, Checkbox, message, Modal, Tooltip } from 'antd'
 import moment from 'moment'
+import { CSVLink } from 'react-csv'
+import { CloudDownloadOutlined } from '@ant-design/icons'
 
 import nightIcon from '../../../../assets/night-mode.svg'
 
@@ -155,6 +157,51 @@ const BatchSubmitControls = props => {
     props.cancelSamplesHandler({ rackId: props.activeRackId, slots: selectedSlots }, authToken)
   }
 
+  //columns mirror RackTable plus details from the expanded row
+  const buildCsvData = rack => {
+    if (!rack.samples || rack.samples.length === 0) {
+      return []
+    }
+    const header = ['Slot', 'Username', 'Full Name', 'Group', 'Solvent', 'Title']
+    if (rack.sampleIdOn) header.push('Sample ID')
+    if (!rack.isOpen) header.push('Instrument', 'Holder', 'Status', 'Queue')
+    header.push('Exp Count', 'ExpT', 'Added at', 'Parameter Sets [Parameters]', 'Dataset Name')
+
+    const rows = [...rack.samples]
+      .sort((a, b) => a.slot - b.slot)
+      .map(sample => {
+        const { user = {} } = sample
+        const row = [
+          rack.sampleJet ? sample.wellPosition : sample.slot,
+          user.username,
+          user.fullName,
+          user.groupName,
+          sample.solvent,
+          sample.title
+        ]
+        if (rack.sampleIdOn) row.push(sample.tubeId || 'N/A')
+        if (!rack.isOpen) {
+          row.push(
+            sample.instrument ? sample.instrument.name : 'N/A',
+            sample.holder || 'N/A',
+            sample.status || 'N/A',
+            sample.night ? 'Night' : 'Day'
+          )
+        }
+        const exps = sample.exps || []
+        row.push(
+          exps.length,
+          sample.expTime,
+          sample.addedAt ? moment(sample.addedAt).format('HH:mm') : 'N/A',
+          exps.map(exp => `${exp.paramSet} [${exp.params}]`).join('; '),
+          sample.dataSetName || 'N/A'
+        )
+        return row
+      })
+
+    return [header, ...rows]
+  }
+
   const canDeleteRack = activeRack.restrictDelete
     ? accessLevel === 'admin'
     : accessLevel === 'admin' || accessLevel === 'admin-b'
@@ -163,23 +210,29 @@ const BatchSubmitControls = props => {
     <div className={classes.ExtraContainer}>
       {(accessLevel === 'admin' || accessLevel === 'admin-b') && (
         <Button
+          size='small'
           className={classes.Button}
           type='primary'
           onClick={() => {
             props.toggleAddRackModal()
           }}
         >
-          Open New Rack
+          Open Rack
         </Button>
       )}
       {activeRack.isOpen && (
-        <Button className={classes.Button} type='primary' onClick={() => addSampleHandler()}>
+        <Button
+          size='small'
+          className={classes.Button}
+          type='primary'
+          onClick={() => addSampleHandler()}
+        >
           Add Sample
         </Button>
       )}
 
       {(accessLevel === 'admin' || accessLevel === 'admin-b') && activeRack.isOpen ? (
-        <Button className={classes.Button} onClick={() => onCloseRack()} danger>
+        <Button size='small' className={classes.Button} onClick={() => onCloseRack()} danger>
           Close Rack
         </Button>
       ) : null}
@@ -187,7 +240,7 @@ const BatchSubmitControls = props => {
       {(accessLevel === 'admin' || accessLevel === 'admin-b') && !activeRack.isOpen ? (
         <Fragment>
           <Tooltip placement='bottom' title='Book selected samples/slots'>
-            <Button className={classes.Button} onClick={() => bookHandler()}>
+            <Button size='small' className={classes.Button} onClick={() => bookHandler()}>
               Book
             </Button>
           </Tooltip>
@@ -202,17 +255,22 @@ const BatchSubmitControls = props => {
             </Checkbox>
           </Tooltip>
           <Tooltip placement='bottom' title='Submit selected samples/slots'>
-            <Button type='primary' className={classes.Button} onClick={() => submitHandler()}>
+            <Button
+              size='small'
+              type='primary'
+              className={classes.Button}
+              onClick={() => submitHandler()}
+            >
               Submit
             </Button>
           </Tooltip>
           <Tooltip placement='bottom' title='Resubmit selected samples/slots'>
-            <Button className={classes.Button} onClick={() => resubmitHandler()}>
+            <Button size='small' className={classes.Button} onClick={() => resubmitHandler()}>
               Resubmit
             </Button>
           </Tooltip>
           <Tooltip placement='bottom' title='Cancel booking for selected slots'>
-            <Button className={classes.Button} onClick={() => cancelHandler()} danger>
+            <Button size='small' className={classes.Button} onClick={() => cancelHandler()} danger>
               Cancel
             </Button>
           </Tooltip>
@@ -220,9 +278,35 @@ const BatchSubmitControls = props => {
       ) : null}
 
       {canDeleteRack && !activeRack.isOpen ? (
-        <Button className={classes.Button} type='primary' onClick={onDeleteRack} danger>
+        <Button
+          size='small'
+          className={classes.Button}
+          type='primary'
+          onClick={onDeleteRack}
+          danger
+        >
           Delete Rack
         </Button>
+      ) : null}
+
+      {activeRack._id && !activeRack.isOpen ? (
+        <CSVLink
+          aria-disabled={!activeRack.samples?.length}
+          style={{ display: 'flex' }}
+          data={buildCsvData(activeRack)}
+          filename={`Rack ${activeRack.title} ${moment().format('DD-MM-YY HH_mm')}.csv`}
+        >
+          <Tooltip placement='bottom' title='Download active rack data as CSV'>
+            <Button
+              size='small'
+              className={classes.Button}
+              disabled={!activeRack.samples?.length}
+              icon={<CloudDownloadOutlined />}
+            >
+              CSV
+            </Button>
+          </Tooltip>
+        </CSVLink>
       ) : null}
     </div>
   )
