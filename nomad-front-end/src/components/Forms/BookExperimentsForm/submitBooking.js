@@ -32,35 +32,43 @@ const createOnFinishHandler = ({
       Please, try to submit your experiment to a different instrument`
     }
 
+    //Checks the night experiments against max length of the night queue and night allowance.
+    //Returns true if checks pass, otherwise shows error modal and returns false
+    const checkNightQueue = () => {
+      const nightExptAccumulator = getExptAccumulator(values, totalExptState, true)
+      for (let instrId in nightExptAccumulator) {
+        const { nightAllowance, nightExpt, nightEnd, nightStart } = allowanceData.find(
+          i => i.instrId === instrId
+        )
+
+        const maxNight = Math.abs(
+          moment
+            .duration(moment(nightStart, 'HH:mm').diff(moment(nightEnd, 'HH:mm').add(1, 'day')))
+            .as('seconds')
+        )
+
+        if (
+          moment.duration(nightExpt, 'HH:mm').as('seconds') + nightExptAccumulator[instrId] >
+          maxNight
+        ) {
+          Modal.error(maxNightRejectError)
+          return false
+        }
+
+        if (nightExptAccumulator[instrId] > nightAllowance * 60) {
+          Modal.error(expRejectError)
+          return false
+        }
+      }
+      return true
+    }
+
     const nightQueueWarning = {
       title: 'Maximum allowance exceeded',
       content:
         'The experiments that exceeded peak time allowance or do not fit in the remaining day queue will be submitted into the night queue.',
       onOk: () => {
-        const nightExptAccumulator = getExptAccumulator(values, totalExptState, true)
-        for (let instrId in nightExptAccumulator) {
-          const { nightAllowance, nightExpt, nightEnd, nightStart } = allowanceData.find(
-            i => i.instrId === instrId
-          )
-
-          const maxNight = Math.abs(
-            moment
-              .duration(moment(nightStart, 'HH:mm').diff(moment(nightEnd, 'HH:mm').add(1, 'day')))
-              .as('seconds')
-          )
-
-          if (
-            moment.duration(nightExpt, 'HH:mm').as('seconds') + nightExptAccumulator[instrId] >
-            maxNight
-          ) {
-            return Modal.error(maxNightRejectError)
-          }
-
-          if (nightExptAccumulator[instrId] > nightAllowance * 60) {
-            return Modal.error(expRejectError)
-          }
-        }
-        submit(values)
+        if (checkNightQueue()) submit(values)
       }
     }
 
@@ -68,10 +76,9 @@ const createOnFinishHandler = ({
       //!!!Logic for night/day traffic control!!!
       //Checking individual experiments. Those that fit night allowance get night tag.
       //If there is one that does not fit then submission does not proceed.
-      //The night checkbox is rendered for priority users only, so the flag has to be
-      //initialised here to avoid submitting undefined
+      //Night flag set manually by the user is kept. Auto night tagging below can only set it to true.
       for (let sampleKey in values) {
-        values[sampleKey].night = false
+        values[sampleKey].night = !!values[sampleKey].night
       }
       let nightExpSubmit = false
       for (let sampleKey in totalExptState) {
@@ -121,6 +128,11 @@ const createOnFinishHandler = ({
 
       if (nightExpSubmit) {
         return Modal.confirm(nightQueueWarning)
+      }
+
+      //Samples manually tagged for night queue still have to pass night queue checks
+      if (Object.values(values).some(sample => sample.night) && !checkNightQueue()) {
+        return
       }
     }
 
