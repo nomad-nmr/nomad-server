@@ -4,9 +4,9 @@
 
 |                  |                                                                                                                                  |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Document version | 1.1                                                                                                                              |
-| Date             | 23 September 2026                                                                                                                |
-| Applies to       | `nomad-rest-api` 3.8.0, `nomad-front-end` 3.8.0, `nomad-spect-client` 3.8.0                                                      |
+| Document version | 1.2                                                                                                                              |
+| Date             | 18 December 2026                                                                                                                 |
+| Applies to       | `nomad-rest-api` 3.8.1, `nomad-front-end` 3.8.1, `nomad-spect-client` 3.8.0                                                      |
 | Repositories     | [nomad-server](https://github.com/nomad-nmr/nomad-server), [nomad-spect-client](https://github.com/nomad-nmr/nomad-spect-client) |
 | Licence          | AGPL-3.0                                                                                                                         |
 | Project site     | <https://www.nomad-nmr.uk>                                                                                                       |
@@ -383,7 +383,7 @@ or `d1` (those are user-editable defaults).
 
 `{ slot, wellPosition, user{id,username,fullName,groupName,groupId}, solvent, title,
 tubeId, exps[{paramSet, params, expt}], addedAt, instrument{id,name}, holder, status,
-dataSetName, expTime }`
+night, dataSetName, expTime }`
 
 With `sampleJet: true`, slots map to well positions on a 12-column plate:
 row = `'ABCDEFGH'[floor((slot-1)/12)]`, column = `((slot-1) % 12) + 1`.
@@ -585,7 +585,7 @@ Legend — **P** public · **A** authenticated · **AD** admin (`accessLevel` co
 | DELETE | `/holder/:key`           | A    | Release one holder (`key` = `instrId-holder`)                          |
 | POST   | `/experiments/:userId`   | A    | Submit experiments; writes `Experiment` docs and emits `book`          |
 | DELETE | `/experiments/:instrId`  | A    | Emit `delete` for the given holders                                    |
-| PUT    | `/reset/:instrId`        | AD   | Purge non-active holders from the queue                                |
+| PUT    | `/reset/:instrId`        | AD   | Purge non-active holders (`admin-b`: only fully `Completed` ones)      |
 | POST   | `/pending/:type`         | A    | Forward `submit`/`delete` for pending holders                          |
 | POST   | `/pending-auth/:type`    | P    | As above, authenticated by username/password in the body               |
 | GET    | `/allowance/?instrIds=…` | A    | Remaining day/night allowance per instrument (§13.3)                   |
@@ -623,6 +623,10 @@ Legend — **P** public · **A** authenticated · **AD** admin (`accessLevel` co
 | GET    | `/dataset-zip/:datasetId`            | A + DR | Bruker-structured ZIP of a whole dataset                                  |
 | GET    | `/dataset-exps?queryJSON=…`          | A      | Spectra for selected experiments across datasets                          |
 
+With `useTitle=true`, `GET /exps` names each dataset folder after the sanitised sample
+title; datasets that share a title get `_2`, `_3`, … suffixes so their experiments do not
+overwrite each other in the ZIP.
+
 ### 8.7 Datasets — `/api/datasets`
 
 | Method | Path                            | Auth   | Description                                                                      |
@@ -633,8 +637,11 @@ Legend — **P** public · **A** authenticated · **AD** admin (`accessLevel` co
 | PATCH  | `/tags/:datasetId`              | A + DW | Update tags                                                                      |
 | POST   | `/sample-manager/:instrumentId` | C      | Attach Sample Manager JSON metadata to a claimed dataset                         |
 
-Structure search uses OpenChemLib `SSSearcher` against the stored `smiles[]`; exact
-SMILES matching is done as a direct query filter.
+Structure search runs in memory with OpenChemLib over every dataset that matches the
+other filters and has at least one structure, so the result is not paged (`total: null`).
+Exact search compares OCL idCodes and substructure search uses `SSSearcher`; stored
+`smiles[]` are not guaranteed to be canonical, so they are not matched as a query filter.
+An unparsable SMILES returns 422.
 
 ### 8.8 Collections — `/api/collections`
 
@@ -993,10 +1000,11 @@ sequenceDiagram
 ```
 
 `totalExpTime` is measured as `now − runningAt`. If that exceeds the IconNMR estimate
-`expTime` by more than 600 seconds — or `runningAt` is missing — the estimate is used
-instead, so a communication failure followed by a repair upload cannot inflate the
+`expTime` by more than 600 seconds — or `runningAt` is missing, or the difference is
+negative — the estimate is used instead, so a communication failure followed by a repair upload cannot inflate the
 accounting. For the first experiment of a sample (`expNo === '10'`) the instrument's
-`overheadTime` is added to that fallback value.
+`overheadTime` is added to that fallback value. Durations are formatted `HH:mm:ss`
+without digit grouping, so times over 999 hours do not get a thousands separator.
 
 **`Archived` is the terminal status.** Experiment search (§8.9) and every accounting and
 statistics aggregation (§13) select on `status: 'Archived'`, so an experiment that leaves
@@ -1028,10 +1036,15 @@ which previously failed on the unique index and aborted the whole status update.
    instrument (422 with per-experiment messages otherwise), assigns holders — slot numbers
    for an instrument rack, `rackPosition*100 + slot` for a SampleJet, or freshly found
    free holders for a group rack — generates `dataSetName` per sample, writes
-   `Experiment` documents with `status: 'Booked', batchSubmit: true`, and emits `book`.
+   `Experiment` documents with `status: 'Booked', batchSubmit: true` and the sample's
+   edited `parameters`, and emits `book`. For a non-SampleJet instrument rack the slots
+   are checked against the instrument's used and booked holders in `Submitter`; if any is
+   taken the call returns 409 and the queue has to be reset first. With `night: true` the
+   samples and their `Experiment` documents are flagged `night` and the flag is sent to
+   the client.
 4. `POST /submit` emits `submit` and sets sample status to `Submitted`.
-5. `POST /cancel` emits `delete`, clears the holder/instrument fields and removes the
-   booked `Experiment` documents.
+5. `POST /cancel` emits `delete`, clears the holder/instrument/night fields and removes
+   the booked `Experiment` documents.
 
 `GET /racks` re-derives the displayed status of `Submitted` samples from the experiment
 history, mapping the tracker's `Available` back to `Booked` for the UI, and giving
@@ -1148,7 +1161,7 @@ re-package these archives on the fly:
 Spectra for NMRium are produced by `getNMRiumDataObj()`, which reads the ZIP through
 `filelist-utils` and `@zakodium/nmrium-core-plugins`, drops `originalData`, tags each
 spectrum with `info.expId` and a display name, and filters on `info.isFt` to separate
-processed spectra from FIDs. The NMRium document format version in use is **22**
+processed spectra from FIDs. The NMRium document format version in use is **24**
 (`nmriumDataVersion`); it must be kept in sync between `utils/nmriumUtils.js` and the
 front-end equivalent.
 
@@ -1182,6 +1195,8 @@ are passed in `archivedGrants` (comma-separated); the rest come back with zero c
 
 `GET /api/admin/accounts/data` produces a matrix of instruments × (groups | users) with
 separate automated and claimed experiment times and a computed cost, plus a `Total` row.
+Each row also carries `samplesCount`, the number of distinct `datasetName`s among its
+archived experiments (claims are not counted).
 With `useMultiplier=true` the per-user total is scaled by the grant multiplier.
 
 ### 13.3 Traffic control
@@ -1202,8 +1217,12 @@ estimate = (exptUnit + d1' × 1000) × (ns' × td1 + ds)
 where `ns'`/`d1'` are the user's overrides parsed out of the `parameters` string. This is
 what lets the submission form show a live allowance as the user edits `ns` and `d1`.
 
-`admin` and `user-a` are exempt from traffic control; `priority` flagging is available to
-`admin` and `user-a` only.
+`admin` and `user-a` are exempt from traffic control; `priority` flagging and timed
+experiments are available to `admin` and `user-a` only. Any user can tag a sample for the
+night queue. For other users the booking form ticks and locks the night checkbox once the
+sample's time exceeds the day allowance, and checks every night-tagged sample against the
+night allowance and the remaining night queue length. These checks run in the booking form;
+the API stores the `night` flag as sent.
 
 ---
 
@@ -1219,6 +1238,11 @@ what lets the submission form show a live allowance as the user edits `ns` and `
 | `/api/stats/heatmaps`     | Calendar heat-map data (rendered with `@uiw/react-heat-map`)                                                    |
 | `/api/stats/utilisation`  | Instrument utilisation over time                                                                                |
 | `/api/stats/nmriumStats`  | `nmriumUsage` = `nmriumCount / (nmriumCount + downloadCount)`, optionally filtered by user or group             |
+
+On `/landing`, the NMRium utilisation and the users-active-in-30-days count only include
+active users who have logged in at least once. `/utilisation` converts stored time strings
+with `$convert` (`onError: 0`), so a malformed `totalExpTime` or `expTime` counts as zero
+instead of failing the whole aggregation.
 
 The NMRium-versus-download ratio is a deliberate adoption metric: it measures how far the
 facility has moved from "download the data and process it locally" towards "process it in
@@ -1408,10 +1432,14 @@ that code's section instead.
 7. **Spectral arrays are never stored in Mongo.** `Dataset.nmriumData` holds only the
    NMRium document; point data is re-read from the raw ZIPs on every load. Deleting or
    moving files under `DATASTORE_PATH` will break existing datasets.
-8. **NMRium format coupling.** `nmriumDataVersion` (currently 22) must be advanced in
+8. **NMRium format coupling.** `nmriumDataVersion` (currently 24) must be advanced in
    lockstep in `utils/nmriumUtils.js` and the front-end equivalent whenever
    `nmr-load-save` / NMRium is upgraded; `getDataset` contains a compatibility shim that
    strips `contourOptions` from 2D spectra stored under version < 7.
 9. **Upload size ceiling.** Effective limit is the lowest of NGINX `client_max_body_size`
    (250 MB), the client's axios `maxContentLength` (100 MB) and `DATA_UPLOAD_TIMEOUT`.
    A full disk is reported distinctly as HTTP 507.
+10. **Structure search is not indexed.** Exact and substructure SMILES searches load every
+    dataset that matches the other filters and has a structure (including its
+    `nmriumData`) and compare in memory with OpenChemLib, without paging (§8.7). Response
+    time and API memory grow with the number of datasets with structures.
